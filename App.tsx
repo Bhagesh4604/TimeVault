@@ -1,12 +1,18 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { useAuth } from './contexts/AuthContext';
 import AuthPage from './components/AuthPage';
 import Dashboard from './components/Dashboard';
 import SettingsPage from './components/SettingsPage';
 import Header from './components/Header';
+import ResetPasswordForm from './components/ResetPasswordForm';
 
 const AuthenticatedApp: React.FC = () => {
   const [currentView, setCurrentView] = useState<'dashboard' | 'settings'>('dashboard');
+
+  useEffect(() => {
+    console.log('currentView is now:', currentView);
+  }, [currentView]);
 
   return (
     <div className="container mx-auto px-4 py-8">
@@ -30,11 +36,16 @@ function App() {
   }
 
   return (
-    <div className="min-h-screen">
-       <div className="relative z-10">
-        {isAuthenticated ? <AuthenticatedApp /> : <AuthPage />}
-       </div>
-    </div>
+    <BrowserRouter>
+      <div className="h-screen overflow-y-auto">
+        <div className="relative z-10">
+          <Routes>
+            <Route path="/reset-password" element={<ResetPasswordForm />} />
+            <Route path="/" element={isAuthenticated ? <AuthenticatedApp /> : <AuthPage />} />
+          </Routes>
+        </div>
+      </div>
+    </BrowserRouter>
   );
 }
 

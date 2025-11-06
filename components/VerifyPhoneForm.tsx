@@ -34,7 +34,7 @@ const VerifyPhoneForm: React.FC<VerifyPhoneFormProps> = ({ phone, onSwitchToLogi
       <h2 className="text-2xl font-bold text-center text-white">Verify Your Phone</h2>
       <p className="text-center text-gray-400">
         Enter the 6-digit code sent to {maskedPhone}.
-        <span className="block text-sm text-cyan-400 mt-1">For this demo, the code is <strong>123456</strong>.</span>
+        
       </p>
       {error && <p className="text-red-400 bg-red-500/10 p-3 rounded-md text-sm">{error}</p>}
       

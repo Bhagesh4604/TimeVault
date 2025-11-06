@@ -1,0 +1,14 @@
+{
+  "users": [
+    {
+      "id": "user-1678886400000",
+      "email": "test@example.com",
+      "phone": "+1234567890",
+      "password": "password123",
+      "phoneVerified": true,
+      "profilePhotoUrl": null,
+      "passwordResetToken": null,
+      "passwordResetExpires": null
+    }
+  ]
+}

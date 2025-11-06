@@ -41,11 +41,36 @@ export const fetchTimeVaults = async (): Promise<TimeVault[]> => {
     setTimeout(() => {
       const vaults = getMockVaults();
       const now = new Date();
-      // Update lock status based on current time
-      const updatedVaults = vaults.map(v => ({
-        ...v,
-        isLocked: v.unlockDate > now,
-      }));
+
+      const updatedVaults = vaults.map(v => {
+        const wasLocked = v.isLocked;
+        const isNowLocked = v.unlockDate > now;
+
+        if (wasLocked && !isNowLocked) {
+          // This vault was just unlocked
+          const sessionUser = sessionStorage.getItem('timevault_session_user');
+          if (sessionUser) {
+            const user = JSON.parse(sessionUser);
+            if (user.phone) {
+              const memoryDetails = `Title: ${v.title}\nDescription: ${v.description}`;
+              fetch('http://192.168.1.104:3001/api/send-memory-sms', {
+                method: 'POST',
+                headers: {
+                  'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ phone: user.phone, memoryDetails }),
+              });
+            }
+          }
+        }
+
+        return {
+          ...v,
+          isLocked: isNowLocked,
+        };
+      });
+
+      saveMockVaults(updatedVaults);
       resolve(updatedVaults.sort((a, b) => +a.unlockDate - +b.unlockDate));
     }, 500);
   });

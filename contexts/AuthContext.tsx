@@ -1,4 +1,4 @@
-import React, { createContext, useState, useContext, useEffect, ReactNode, useCallback } from 'react';
+import React, { createContext, useContext, useEffect, ReactNode, useCallback } from 'react';
 import { AuthUser, User } from '../types';
 
 // Using more realistic keys
@@ -15,7 +15,6 @@ interface AuthContextType {
   signup: (email: string, phone: string, password: string) => Promise<void>;
   verifyPhoneAndLogin: (code: string) => Promise<void>;
   updateProfilePhoto: (photoDataUrl: string) => Promise<void>;
-  forgotPassword: (email: string) => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -32,8 +31,8 @@ const saveMockUsers = (users: User[]) => {
 };
 
 export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
-  const [currentUser, setCurrentUser] = useState<AuthUser | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const [currentUser, setCurrentUser] = React.useState<AuthUser | null>(null);
+  const [isLoading, setIsLoading] = React.useState(true);
 
   useEffect(() => {
     // On initial load, check for a logged-in user in session storage
@@ -78,15 +77,31 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
   const signup = useCallback(async (email: string, phone: string, password: string): Promise<void> => {
      return new Promise((resolve, reject) => {
-        setTimeout(() => {
+        setTimeout(async () => {
             const users = getMockUsers();
             if (users.some(u => u.email.toLowerCase() === email.toLowerCase())) {
                 reject(new Error('An account with this email already exists.'));
                 return;
             }
 
-            const verificationCode = "123456"; // Hardcoded for demo
+            const verificationCode = Math.floor(100000 + Math.random() * 900000).toString();
             
+            try {
+              const response = await fetch('http://192.168.1.104:3001/api/send-verification-sms', {
+                method: 'POST',
+                headers: {
+                  'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ phone, code: verificationCode }),
+              });
+              if (!response.ok) {
+                throw new Error('Failed to send verification code.');
+              }
+            } catch (error) {
+              reject(new Error('Failed to send verification code.'));
+              return;
+            }
+
             const pendingUser = { email, phone, password, verificationCode };
             sessionStorage.setItem(PENDING_VERIFICATION_KEY, JSON.stringify(pendingUser));
 
@@ -105,6 +120,9 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         }
 
         const { email, phone, password, verificationCode } = JSON.parse(pendingData);
+
+        console.log('Submitted code:', code);
+        console.log('Expected code:', verificationCode);
 
         if (code !== verificationCode) {
           reject(new Error("Invalid verification code."));
@@ -161,12 +179,6 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     });
   }, [currentUser]);
   
-  const forgotPassword = useCallback(async (email: string): Promise<void> => {
-    return new Promise((resolve) => {
-        console.log(`Password reset requested for: ${email}. In a real app, this would check if the user exists and trigger an email.`);
-        setTimeout(resolve, 1000);
-    });
-  }, []);
 
   const value = {
     currentUser,
@@ -177,7 +189,6 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     signup,
     verifyPhoneAndLogin,
     updateProfilePhoto,
-    forgotPassword,
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

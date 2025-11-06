@@ -5,18 +5,18 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>TimeVault</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="https://aistudiocdn.com/Human/assets/google-sans.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/mortezaom/google-sans-cdn@master/fonts.css" />
     <link rel="manifest" href="manifest.json" />
     <meta name="theme-color" content="#030712" />
     <style>
       body {
         font-family: 'Google Sans', sans-serif;
         background-color: #030712;
+        overflow: auto !important;
       }
       .aurora-background {
         background: radial-gradient(ellipse at 50% 50%, #0c2e4b 0%, #030712 100%);
         position: relative;
-        overflow: hidden;
       }
       .aurora-background::before {
         content: '';
@@ -32,6 +32,7 @@
           radial-gradient(at 80% 80%, hsla(180, 90%, 50%, 0.1) 0px, transparent 50%);
         animation: aurora-glow 20s linear infinite;
         will-change: transform;
+        pointer-events: none;
       }
       @keyframes aurora-glow {
         0% { transform: rotate(0deg); }

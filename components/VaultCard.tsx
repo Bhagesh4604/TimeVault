@@ -32,20 +32,19 @@ const Countdown: React.FC<{ unlockDate: Date }> = ({ unlockDate }) => {
     const [timeLeft, setTimeLeft] = useState(calculateTimeLeft());
 
     useEffect(() => {
-        const difference = +unlockDate - +new Date();
-        if (difference <= 0) {
-            // If time is up, ensure the final state is zeroed out and stop the timer.
-            setTimeLeft({ days: 0, hours: 0, minutes: 0, seconds: 0 });
-            return;
-        }
+        const timer = setInterval(() => {
+            const difference = +unlockDate - +new Date();
+            if (difference <= 0) {
+                setTimeLeft({ days: 0, hours: 0, minutes: 0, seconds: 0 });
+                clearInterval(timer);
+                return;
+            }
 
-        const timer = setTimeout(() => {
             setTimeLeft(calculateTimeLeft());
         }, 1000);
 
-        return () => clearTimeout(timer);
-        // Fix: Added dependencies to useEffect to control when it re-runs, preventing an infinite loop of timers.
-    }, [timeLeft, calculateTimeLeft, unlockDate]);
+        return () => clearInterval(timer);
+    }, [unlockDate, calculateTimeLeft]);
 
     const timerComponents = [
         { label: 'Days', value: timeLeft.days },
